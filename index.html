@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b32"><meta name="description" content="Offline personal purchase, sales and profit/loss accounts">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Personal Accounts</title>
+<style>
+:root{--green:#123b32;--green2:#1f6654;--bg:#f3f6f4;--card:#fff;--ink:#17231f;--muted:#68766f;--line:#e1e9e4;--red:#b42318;--gold:#a15c00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:76px}
+header{background:var(--green);color:white;padding:20px 16px 18px;position:sticky;top:0;z-index:5}
+header h1{font-size:21px;margin:0}header p{margin:4px 0 0;color:#c9ddd5;font-size:12px}
+main{max-width:900px;margin:auto;padding:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:8}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;padding:5px;min-width:55px}nav button b{display:block;font-size:19px;font-weight:500}nav button.active{color:var(--green2);font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #102a1b08}
+.stat small{color:var(--muted);display:block}.stat strong{font-size:21px;display:block;margin-top:5px;overflow-wrap:anywhere}
+h2{font-size:18px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 10px}
+label{font-size:12px;color:var(--muted);display:block;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd8d1;border-radius:10px;background:white;font:inherit;color:var(--ink);min-height:44px}
+button.primary{background:var(--green2);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:650;width:100%;margin-top:14px}
+button.secondary,.smallbtn{background:#edf4f0;color:var(--green);border:1px solid #d5e3db;border-radius:9px;padding:9px 12px;font-weight:600}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.muted{color:var(--muted);font-size:12px}.amount{font-variant-numeric:tabular-nums}
+.item{border-bottom:1px solid var(--line);padding:11px 0;display:flex;justify-content:space-between;gap:12px}.item:last-child{border:0}
+.item strong{display:block}.item small{color:var(--muted)}.positive{color:#16803d}.negative{color:var(--red)}
+.hidden{display:none!important}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.toolbar button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.notice{background:#fff8e8;border:1px solid #f1dfb6;padding:11px;border-radius:10px;font-size:12px;color:#674400;margin-bottom:12px}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
+</style>
+</head>
+<body>
+<header><h1>Personal Accounts</h1><p>Purchase · Sales · Expenses · Profit & Loss</p></header>
+<main>
+<section id="dashboard">
+<div class="cards">
+<div class="card stat"><small>Total purchase</small><strong id="sPurchase">₹0.00</strong></div>
+<div class="card stat"><small>Total sales</small><strong id="sSales">₹0.00</strong></div>
+<div class="card stat"><small>Other expenses</small><strong id="sExpenses">₹0.00</strong></div>
+<div class="card stat"><small>Net profit / loss</small><strong id="sNet">₹0.00</strong></div>
+</div>
+<div class="panel"><h3>Recent activity</h3><div id="recent" class="muted">No records yet. Add your first purchase or sale.</div></div>
+<div class="panel"><h3>How calculations work</h3><p class="muted">Purchase total = quantity × rate + expenses + extra expenses. Sales amount = quantity × rate. Profit/loss uses the item's weighted-average purchase cost, including purchase expenses.</p></div>
+</section>
+<section id="purchase" class="hidden">
+<h2>Add purchase</h2><div class="panel">
+<div class="formgrid">
+<div><label>Date</label><input id="pDate" type="date"></div>
+<div><label>Item</label><input id="pItem" placeholder="e.g. Rice"></div>
+<div><label>Purchase quantity</label><input id="pQty" type="number" min="0" step="any" placeholder="0"></div>
+<div><label>Rate (per unit)</label><input id="pRate" type="number" min="0" step="any" placeholder="0.00"></div>
+<div><label>Expenses</label><input id="pExp" type="number" min="0" step="any" value="0"></div>
+<div><label>Extra expenses</label><input id="pExtra" type="number" min="0" step="any" value="0"></div>
+</div><p class="muted">Total purchase cost: <b id="pTotal">₹0.00</b></p>
+<button class="primary" onclick="addPurchase()">Save purchase</button></div>
+<div class="panel"><h3>Purchase history</h3><div id="purchaseList" class="muted">No purchases yet.</div></div>
+</section>
+<section id="sales" class="hidden">
+<h2>Add sale</h2><div class="panel">
+<div class="formgrid">
+<div><label>Date</label><input id="sDate" type="date"></div>
+<div><label>Item</label><input id="sItem" list="itemOptions" placeholder="Item name"><datalist id="itemOptions"></datalist></div>
+<div><label>Quantity</label><input id="sQty" type="number" min="0" step="any" placeholder="0"></div>
+<div><label>Rate (per unit)</label><input id="sRate" type="number" min="0" step="any" placeholder="0.00"></div>
+</div><p class="muted">Sale amount: <b id="sAmount">₹0.00</b> · Estimated cost: <b id="sCost">₹0.00</b></p>
+<button class="primary" onclick="addSale()">Save sale</button></div>
+<div class="panel"><h3>Sales history</h3><div id="salesList" class="muted">No sales yet.</div></div>
+</section>
+<section id="reports" class="hidden">
+<h2>Reports</h2><div class="panel"><label>Report period</label><select id="period" onchange="renderReports()"><option value="all">All time</option><option value="month">This month</option><option value="year">This year</option></select><div id="reportBody"></div></div>
+<div class="panel"><h3>Item-wise stock estimate</h3><div id="stockBody"></div></div>
+</section>
+<section id="data" class="hidden">
+<h2>Data & backup</h2><div class="notice">Your entries are stored in this browser on this device. Clearing browser data or uninstalling/resetting the browser may erase them. Export backups regularly and keep them somewhere safe.</div>
+<div class="panel"><h3>Backup and restore</h3><button class="primary" onclick="exportBackup()">Export backup (JSON)</button><label>Restore from backup file</label><input id="restoreFile" type="file" accept="application/json"><button class="primary" onclick="importBackup()">Restore backup</button></div>
+<div class="panel"><h3>Export records</h3><button class="secondary" onclick="exportCSV('purchases')">Export purchases CSV</button> <button class="secondary" onclick="exportCSV('sales')">Export sales CSV</button></div>
+<div class="panel"><h3>Data management</h3><button class="secondary" onclick="if(confirm('Delete ALL purchases and sales from this device? Export a backup first.')){db={purchases:[],sales:[]};save();renderAll()}">Delete all records</button><p class="muted">Currency display: Indian Rupees (₹). Amounts are stored as numbers.</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="dashboard" onclick="showPage('dashboard',this)"><b>⌂</b>Home</button>
+<button data-page="purchase" onclick="showPage('purchase',this)"><b>＋</b>Purchase</button>
+<button data-page="sales" onclick="showPage('sales',this)"><b>↗</b>Sales</button>
+<button data-page="reports" onclick="showPage('reports',this)"><b>▤</b>Reports</button>
+<button data-page="data" onclick="showPage('data',this)"><b>⚙</b>Data</button>
+</nav>
+<script>
+const KEY='personalAccountsOfflineV1';let db={purchases:[],sales:[]};
+const $=id=>document.getElementById(id), num=id=>Math.max(0,Number($(id).value)||0), money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}), today=()=>new Date().toISOString().slice(0,10);
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.purchases)&&Array.isArray(x.sales))db=x}catch(e){}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function showPage(page,btn){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');renderAll()}
+function itemCost(item){let ps=db.purchases.filter(x=>x.item.toLowerCase()===item.toLowerCase());let q=ps.reduce((a,x)=>a+x.qty,0),c=ps.reduce((a,x)=>a+x.total,0);return q?c/q:0}
+function stock(item){let p=db.purchases.filter(x=>x.item.toLowerCase()===item.toLowerCase()).reduce((a,x)=>a+x.qty,0);let s=db.sales.filter(x=>x.item.toLowerCase()===item.toLowerCase()).reduce((a,x)=>a+x.qty,0);return p-s}
+function addPurchase(){let item=$('pItem').value.trim(),qty=num('pQty'),rate=num('pRate');if(!item||qty<=0){alert('Enter an item and a quantity greater than zero.');return}let base=qty*rate,expenses=num('pExp'),extra=num('pExtra');db.purchases.push({id:Date.now(),date:$('pDate').value||today(),item,qty,rate,expenses,extra,total:base+expenses+extra});save();$('pItem').value='';$('pQty').value='';$('pRate').value='';$('pExp').value='0';$('pExtra').value='0';renderAll();alert('Purchase saved.')}
+function addSale(){let item=$('sItem').value.trim(),qty=num('sQty'),rate=num('sRate');if(!item||qty<=0){alert('Enter an item and a quantity greater than zero.');return}let available=stock(item);if(qty>available){if(!confirm('Recorded purchases show only '+available+' units available. Save this sale anyway?'))return}let amount=qty*rate,cost=qty*itemCost(item),pl=amount-cost;db.sales.push({id:Date.now(),date:$('sDate').value||today(),item,qty,rate,amount,cost,profit:Math.max(0,pl),loss:Math.max(0,-pl),analysis:pl>=0?'Profit':'Loss'});save();$('sItem').value='';$('sQty').value='';$('sRate').value='';renderAll();alert('Sale saved.')}
+function del(kind,id){if(confirm('Delete this record?')){db[kind]=db[kind].filter(x=>x.id!==id);save();renderAll()}}
+function list(kind){let arr=db[kind].slice().reverse();if(!arr.length)return '<span class="muted">No records yet.</span>';return arr.map(x=>`<div class="item"><div><strong>${esc(x.item)} · ${x.qty}</strong><small>${x.date} · Rate ${money(x.rate)}${kind==='purchases'?' · Expenses '+money(x.expenses+x.extra):' · '+esc(x.analysis||'')}</small></div><div style="text-align:right"><strong>${money(kind==='purchases'?x.total:x.amount)}</strong><button class="smallbtn" onclick="del('${kind}',${x.id})">Delete</button></div></div>`).join('')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderHome(){let p=db.purchases.reduce((a,x)=>a+x.total,0),s=db.sales.reduce((a,x)=>a+x.amount,0),c=db.sales.reduce((a,x)=>a+x.cost,0),other=db.purchases.reduce((a,x)=>a+x.expenses+x.extra,0),net=s-c;$('sPurchase').textContent=money(p);$('sSales').textContent=money(s);$('sExpenses').textContent=money(other);$('sNet').textContent=(net<0?'−':'')+money(Math.abs(net));$('sNet').className=net>=0?'positive':'negative';let all=[...db.purchases.map(x=>({...x,type:'Purchase',value:x.total})),...db.sales.map(x=>({...x,type:'Sale',value:x.amount}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);$('recent').innerHTML=all.length?all.map(x=>`<div class="item"><div><strong>${x.type}: ${esc(x.item)}</strong><small>${x.date}</small></div><b>${money(x.value)}</b></div>`).join(''):'No records yet. Add your first purchase or sale.'}
+function renderReports(){let period=$('period').value,filter=x=>period==='all'||(period==='month'?x.date.slice(0,7)===today().slice(0,7):x.date.slice(0,4)===today().slice(0,4)),p=db.purchases.filter(filter),s=db.sales.filter(filter),buy=p.reduce((a,x)=>a+x.total,0),sell=s.reduce((a,x)=>a+x.amount,0),cost=s.reduce((a,x)=>a+x.cost,0),net=sell-cost;$('reportBody').innerHTML=`<div class="item"><span>Purchase total</span><b>${money(buy)}</b></div><div class="item"><span>Sales amount</span><b>${money(sell)}</b></div><div class="item"><span>Cost of goods sold</span><b>${money(cost)}</b></div><div class="item"><span>Gross profit / loss</span><b class="${net>=0?'positive':'negative'}">${money(net)}</b></div><p class="muted">Sales less estimated cost of sold items. Unsold stock remains excluded from profit/loss.</p>`;let names=[...new Set(db.purchases.map(x=>x.item).concat(db.sales.map(x=>x.item)))];$('stockBody').innerHTML=names.length?names.map(n=>`<div class="item"><div><strong>${esc(n)}</strong><small>Weighted-average cost: ${money(itemCost(n))}</small></div><b>${stock(n).toLocaleString('en-IN')} units</b></div>`).join(''):'No items yet.'}
+function renderAll(){renderHome();$('purchaseList').innerHTML=list('purchases');$('salesList').innerHTML=list('sales');renderReports();let names=[...new Set(db.purchases.map(x=>x.item))];$('itemOptions').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('')}
+function updatePreview(){let q=num('pQty'),r=num('pRate');$('pTotal').textContent=money(q*r+num('pExp')+num('pExtra'));let item=$('sItem').value.trim(),sq=num('sQty'),sr=num('sRate');$('sAmount').textContent=money(sq*sr);$('sCost').textContent=money(sq*itemCost(item))}
+['pQty','pRate','pExp','pExtra','sQty','sRate','sItem'].forEach(id=>$(id).addEventListener('input',updatePreview));
+function download(name,blob){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportBackup(){download('personal-accounts-backup.json',new Blob([JSON.stringify(db,null,2)],{type:'application/json'}))}
+function importBackup(){let f=$('restoreFile').files[0];if(!f){alert('Choose a backup JSON file first.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.purchases)||!Array.isArray(x.sales))throw Error();if(!confirm('Replace current records with this backup?'))return;db=x;save();renderAll();alert('Backup restored.')}catch(e){alert('This backup file is not valid.')}};r.readAsText(f)}
+function exportCSV(kind){let arr=db[kind],cols=kind==='purchases'?['date','item','qty','rate','expenses','extra','total']:['date','item','qty','rate','amount','cost','profit','loss','analysis'];let lines=[cols.join(','),...arr.map(x=>cols.map(k=>'"'+String(x[k]??'').replace(/"/g,'""')+'"').join(','))];download(kind+'.csv',new Blob([lines.join('\n')],{type:'text/csv'}))}
+$('pDate').value=today();$('sDate').value=today();load();renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
