@@ -1,279 +1,224 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123b32">
+<meta name="theme-color" content="#064e3b">
 <title>Personal Accounts</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6f4;color:#222}
-header{background:#123b32;color:white;padding:18px}
-header h2{margin:0}
-main{max-width:850px;margin:auto;padding:14px;padding-bottom:80px}
-nav{position:sticky;bottom:0;background:white;display:flex;justify-content:space-around;padding:8px;border-top:1px solid #ddd}
-nav button{border:0;background:white;padding:10px 5px;font-size:13px}
-.card{background:white;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 1px 5px #ddd}
-input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #bbb;border-radius:7px;font-size:16px}
-button.action{background:#08745e;color:white;border:0;padding:12px 16px;border-radius:7px;font-size:15px}
-button.danger{background:#b52d2d;color:white;border:0;padding:7px;border-radius:5px}
-h3{margin-top:4px}
-.small{font-size:13px;color:#666}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f4;color:#172b26;padding-bottom:85px}
+header{background:#064e3b;color:white;padding:22px 18px}
+header h2{margin:0 0 8px}
+main{max-width:850px;margin:auto;padding:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;overflow-x:auto;border-top:1px solid #ddd;z-index:5}
+nav button{flex:1;min-width:65px;padding:12px 5px;border:0;background:white;color:#555;font-size:13px}
+nav button.active{color:#00856a;font-weight:bold}
+section{display:none}
+section.active{display:block}
+.card{background:white;padding:16px;border-radius:16px;margin:14px 0;border:1px solid #e0e7e5}
+label{display:block;color:#64716d;margin:14px 0 6px}
+input,select{width:100%;padding:14px;border:1px solid #ccd5d2;border-radius:12px;font-size:16px;background:white}
+button.action{background:#00856a;color:white;border:0;padding:14px;border-radius:12px;font-size:16px;width:100%;margin-top:16px}
+button.small{padding:7px 10px;border:0;border-radius:8px;background:#e2f2ed;color:#075c48;margin:3px}
+button.danger{background:#b42318;color:white}
+.result{font-weight:bold;margin-top:14px}
 table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}
-.tablewrap{overflow-x:auto}
+td,th{padding:9px 5px;border-bottom:1px solid #e5e9e7;text-align:left}
+.scroll{overflow-x:auto}
+.muted{color:#65736e;font-size:13px}
 .stat{font-size:22px;font-weight:bold;color:#08745e}
-.hidden{display:none}
 </style>
 </head>
 <body>
 <header>
 <h2>Personal Accounts</h2>
-<p style="margin:5px 0 0">Purchase • Drying • Sales • Stock</p>
+Purchases · Drying · Sales · Expenses · Stock · Reports
 </header>
-
 <main>
-<section id="home">
-<div class="card">
-<h3>Current Stock</h3>
-<div class="stat" id="stock">0.00 kg</div>
-<p class="small">Available dried stock</p>
-</div>
-<div class="card">
-<h3>Total Purchase Cost</h3>
-<div class="stat" id="cost">₹0.00</div>
-</div>
-<div class="card">
-<h3>Total Sales</h3>
-<div class="stat" id="revenue">₹0.00</div>
-</div>
-<div class="card">
-<h3>Estimated Profit / Loss</h3>
-<div class="stat" id="profit">₹0.00</div>
-<p class="small">Based on the cost of dried stock sold.</p>
-</div>
+
+<section id="home" class="active">
+<h2>Dashboard</h2>
+<div class="card"><div class="muted">Available dried stock</div><div class="stat" id="dashStock">0.00 kg</div></div>
+<div class="card"><div class="muted">Total purchase cost</div><div class="stat" id="dashPurchase">₹0.00</div></div>
+<div class="card"><div class="muted">Total sales</div><div class="stat" id="dashSales">₹0.00</div></div>
+<div class="card"><div class="muted">Estimated profit / loss</div><div class="stat" id="dashProfit">₹0.00</div></div>
 </section>
 
-<section id="purchase" class="hidden">
+<section id="purchase">
+<h2>Add purchase</h2>
 <div class="card">
-<h3>Purchase Nuts</h3>
-<label>Date</label>
-<input type="date" id="pDate">
-<label>Item name</label>
-<input id="pItem" placeholder="Enter item name">
-<label>Number of packets</label>
-<input type="number" id="pPackets" min="0.01" step="0.01" placeholder="Packets">
-<label>Purchase rate per packet (₹)</label>
-<input type="number" id="pRate" min="0" step="0.01" placeholder="Rate per packet">
-<label>Other expenses (₹)</label>
-<input type="number" id="pExpense" min="0" step="0.01" value="0">
-<label>Extra expenses (₹)</label>
-<input type="number" id="pExtra" min="0" step="0.01" value="0">
-<p id="pPreview" class="small">Total purchase cost: ₹0.00</p>
-<button class="action" onclick="savePurchase()">Save Purchase</button>
+<label>Date</label><input type="date" id="pDate">
+<label>Item</label><input id="pItem" placeholder="e.g. Nuts">
+<label>Quantity (packets)</label><input type="number" id="pPackets" min="0.01" step="any">
+<label>Rate per packet (₹)</label><input type="number" id="pRate" min="0" step="any">
+<label>Purchase expenses (₹)</label><input type="number" id="pExpense" value="0" min="0">
+<label>Extra expenses (₹)</label><input type="number" id="pExtra" value="0" min="0">
+<div class="result">Total purchase cost: ₹<span id="pTotal">0.00</span></div>
+<button class="action" onclick="addPurchase()">Save purchase</button>
 </div>
-<div class="card">
-<h3>Purchase History</h3>
-<div id="purchaseList"></div>
-</div>
+<div class="card"><h3>Purchase history</h3><div id="purchaseHistory"></div></div>
 </section>
 
-<section id="drying" class="hidden">
+<section id="drying">
+<h2>Record dried weight</h2>
 <div class="card">
-<h3>Enter Actual Dried Weight</h3>
-<p class="small">After drying, select the purchase transaction and enter the actual dried quantity in kg.</p>
-<label>Purchase transaction</label>
-<select id="dPurchase"></select>
-<label>Actual dried weight (kg)</label>
-<input type="number" id="dKg" min="0.001" step="0.001" placeholder="Enter dried kg">
-<label>Drying date</label>
-<input type="date" id="dDate">
-<button class="action" onclick="saveDrying()">Save Dried Weight</button>
+<p class="muted">After drying, select the purchase batch and enter its actual dried weight.</p>
+<label>Purchase transaction</label><select id="dryBatch"></select>
+<label>Actual dried quantity (kg)</label><input type="number" id="dryKg" min="0.001" step="any">
+<button class="action" onclick="saveDrying()">Save dried weight</button>
 </div>
-<div class="card">
-<h3>Drying Records</h3>
-<div id="dryList"></div>
-</div>
+<div class="card"><h3>Drying history</h3><div id="dryHistory"></div></div>
 </section>
 
-<section id="sales" class="hidden">
+<section id="sales">
+<h2>Add sale</h2>
 <div class="card">
-<h3>Record Sale</h3>
-<label>Date</label>
-<input type="date" id="sDate">
-<label>Item name</label>
-<input id="sItem" placeholder="Enter item name">
-<label>Sale quantity (kg)</label>
-<input type="number" id="sKg" min="0.001" step="0.001" placeholder="Quantity in kg">
-<label>Sale rate per kg (₹)</label>
-<input type="number" id="sRate" min="0" step="0.01" placeholder="Rate per kg">
-<p id="sPreview" class="small">Available stock: 0 kg</p>
-<button class="action" onclick="saveSale()">Save Sale</button>
+<label>Date</label><input type="date" id="sDate">
+<label>Item</label><input id="sItem" placeholder="e.g. Nuts">
+<label>Quantity sold (kg)</label><input type="number" id="sKg" min="0.001" step="any">
+<label>Sale rate per kg (₹)</label><input type="number" id="sRate" min="0" step="any">
+<div class="result">Sale amount: ₹<span id="sTotal">0.00</span></div>
+<button class="action" onclick="addSale()">Save sale</button>
 </div>
-<div class="card">
-<h3>Sales History</h3>
-<div id="saleList"></div>
-</div>
+<div class="card"><h3>Sales history</h3><div id="salesHistory"></div></div>
 </section>
 
-<section id="reports" class="hidden">
+<section id="expenses">
+<h2>Other expenses</h2>
 <div class="card">
-<h3>Stock and Reports</h3>
-<div id="reportData"></div>
+<label>Date</label><input type="date" id="eDate">
+<label>Description</label><input id="eDescription" placeholder="e.g. Transport">
+<label>Amount (₹)</label><input type="number" id="eAmount" min="0.01" step="any">
+<button class="action" onclick="addExpense()">Save expense</button>
 </div>
+<div class="card"><h3>Expense history</h3><div id="expenseHistory"></div></div>
+</section>
+
+<section id="stock">
+<h2>Stock</h2>
+<div class="card"><div class="muted">Available dried stock</div><div class="stat" id="stockTotal">0.00 kg</div></div>
+<div class="card"><h3>Batch details</h3><div id="stockHistory"></div></div>
+</section>
+
+<section id="reports">
+<h2>Reports</h2>
+<div class="card" id="reportContent"></div>
+</section>
+
+<section id="data">
+<h2>Data backup</h2>
 <div class="card">
-<h3>Backup and Restore</h3>
-<button class="action" onclick="backup()">Download Backup</button>
-<input type="file" id="restoreFile" accept=".json">
-<button class="action" onclick="restore()">Restore Backup</button>
-<p class="small">Keep a backup copy of your records regularly.</p>
+<button class="action" onclick="backup()">Export JSON backup</button>
+<label>Restore backup file</label><input type="file" id="restoreFile" accept=".json,application/json">
+<button class="action" onclick="restore()">Restore backup</button>
+<p class="muted">Keep regular backups. Records are stored in this browser on this device.</p>
 </div>
 </section>
 </main>
 
 <nav>
-<button onclick="show('home')">Home</button>
-<button onclick="show('purchase')">Purchase</button>
-<button onclick="show('drying')">Drying</button>
-<button onclick="show('sales')">Sales</button>
-<button onclick="show('reports')">Reports</button>
+<button class="active" onclick="show('home',this)">Home</button>
+<button onclick="show('purchase',this)">Purchase</button>
+<button onclick="show('drying',this)">Drying</button>
+<button onclick="show('sales',this)">Sales</button>
+<button onclick="show('expenses',this)">Expenses</button>
+<button onclick="show('stock',this)">Stock</button>
+<button onclick="show('reports',this)">Reports</button>
+<button onclick="show('data',this)">Data</button>
 </nav>
 
 <script>
 const KEY='personalAccountsBatchV1';
-let db=JSON.parse(localStorage.getItem(KEY)||'{"purchases":[],"dryings":[],"sales":[]}');
-
-function saveDB(){
- localStorage.setItem(KEY,JSON.stringify(db));
- renderAll();
-}
-function money(n){return '₹'+Number(n||0).toFixed(2)}
-function num(id){return Number(document.getElementById(id).value)||0}
-function val(id){return document.getElementById(id).value.trim()}
+let db=JSON.parse(localStorage.getItem(KEY)||'{"purchases":[],"sales":[],"expenses":[]}');
+const $=id=>document.getElementById(id);
+const num=id=>Number($(id).value)||0;
+const money=n=>'₹'+Number(n||0).toFixed(2);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function next(prefix,arr){return prefix+'-'+String(arr.length+1).padStart(4,'0')}
 function today(){return new Date().toISOString().slice(0,10)}
-function nextNo(prefix,arr){return prefix+'-'+String(arr.length+1).padStart(4,'0')}
-function show(id){
- document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
- document.getElementById(id).classList.remove('hidden');
- renderAll();
+$('pDate').value=today();$('sDate').value=today();$('eDate').value=today();
+
+function show(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+$(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');render();
 }
-function totalCost(p){return p.packets*p.rate+p.expense+p.extra}
-function dryFor(id){return db.dryings.filter(d=>d.purchaseId===id)}
-function driedKg(id){return dryFor(id).reduce((s,d)=>s+d.kg,0)}
-function totalDried(){return db.dryings.reduce((s,d)=>s+d.kg,0)}
-function soldKg(){return db.sales.reduce((s,x)=>s+x.kg,0)}
-function stockKg(){return totalDried()-soldKg()}
-function averageCost(){
- let kg=0,cost=0;
- db.purchases.forEach(p=>{
-  const dried=driedKg(p.id);
-  if(dried>0){kg+=dried;cost+=totalCost(p)}
- });
- return kg?cost/kg:0;
-}
-function saleCost(s){return s.kg*s.costPerKg}
-function renderAll(){
- document.getElementById('stock').textContent=stockKg().toFixed(3)+' kg';
- document.getElementById('cost').textContent=money(db.purchases.reduce((s,p)=>s+totalCost(p),0));
- document.getElementById('revenue').textContent=money(db.sales.reduce((s,x)=>s+x.kg*x.rate,0));
- const rev=db.sales.reduce((s,x)=>s+x.kg*x.rate,0);
- const soldCost=db.sales.reduce((s,x)=>s+saleCost(x),0);
- document.getElementById('profit').textContent=money(rev-soldCost);
- renderPurchases();renderDrying();renderSales();renderReport();updateSelects();
- updatePreview();
-}
-function savePurchase(){
- const packets=num('pPackets'),rate=num('pRate');
- if(!val('pItem')||packets<=0||rate<0){alert('Enter item, packet quantity and rate correctly.');return}
- const p={id:nextNo('PUR',db.purchases),date:val('pDate')||today(),item:val('pItem'),packets,rate,expense:num('pExpense'),extra:num('pExtra')};
- db.purchases.push(p);saveDB();
- ['pItem','pPackets','pRate'].forEach(id=>document.getElementById(id).value='');
- document.getElementById('pExpense').value=0;document.getElementById('pExtra').value=0;
- alert('Purchase saved: '+p.id);
+function purchaseTotal(){return num('pPackets')*num('pRate')+num('pExpense')+num('pExtra')}
+function saleTotal(){return num('sKg')*num('sRate')}
+['pPackets','pRate','pExpense','pExtra'].forEach(id=>$(id).addEventListener('input',()=>$('pTotal').textContent=purchaseTotal().toFixed(2)));
+['sKg','sRate'].forEach(id=>$(id).addEventListener('input',()=>$('sTotal').textContent=saleTotal().toFixed(2)));
+
+function addPurchase(){
+let item=$('pItem').value.trim(),packets=num('pPackets'),rate=num('pRate');
+if(!item||packets<=0||rate<0)return alert('Enter valid item, packet quantity and rate.');
+let p={id:next('PUR',db.purchases),date:$('pDate').value,item,packets,rate,expense:num('pExpense'),extra:num('pExtra'),kg:null};
+p.cost=packets*rate+p.expense+p.extra;
+db.purchases.push(p);$('pItem').value='';$('pPackets').value='';$('pRate').value='';$('pExpense').value=0;$('pExtra').value=0;save();alert('Purchase saved: '+p.id);
 }
 function saveDrying(){
- const id=document.getElementById('dPurchase').value,kg=num('dKg');
- if(!id||kg<=0){alert('Select a purchase and enter dried kg.');return}
- const p=db.purchases.find(x=>x.id===id);
- const already=driedKg(id);
- if(already>0){alert('A drying record already exists for this purchase.');return}
- const d={id:nextNo('DRY',db.dryings),purchaseId:id,date:val('dDate')||today(),kg};
- db.dryings.push(d);saveDB();
- document.getElementById('dKg').value='';
- alert('Drying record saved: '+d.id);
+let id=$('dryBatch').value,kg=num('dryKg'),p=db.purchases.find(x=>x.id===id);
+if(!p||kg<=0)return alert('Select a purchase and enter actual dried kg.');
+p.kg=kg;save();$('dryKg').value='';alert('Dried weight saved for '+id);
 }
-function saveSale(){
- const kg=num('sKg'),rate=num('sRate');
- if(!val('sItem')||kg<=0||rate<0){alert('Enter item, quantity and rate correctly.');return}
- if(kg>stockKg()+0.000001){alert('Not enough dried stock available.');return}
- const s={id:nextNo('SAL',db.sales),date:val('sDate')||today(),item:val('sItem'),kg,rate,costPerKg:averageCost()};
- db.sales.push(s);saveDB();
- ['sItem','sKg','sRate'].forEach(id=>document.getElementById(id).value='');
- alert('Sale saved: '+s.id);
+function stockFor(item){
+let batches=db.purchases.filter(p=>p.item.toLowerCase()===item.toLowerCase()&&p.kg>0).map(p=>({...p,remaining:p.kg}));
+for(let s of db.sales.filter(s=>s.item.toLowerCase()===item.toLowerCase())){
+let left=s.kg;
+for(let b of batches){let used=Math.min(left,b.remaining);b.remaining-=used;left-=used;if(left<=0)break}
 }
-function updateSelects(){
- const el=document.getElementById('dPurchase');
- const old=el.value;
- el.innerHTML='<option value="">Select purchase</option>';
- db.purchases.forEach(p=>{
-  const done=driedKg(p.id)>0;
-  if(!done){const o=document.createElement('option');o.value=p.id;o.textContent=p.id+' — '+p.item+' ('+p.packets+' packets)';el.appendChild(o)}
- });
- if([...el.options].some(o=>o.value===old))el.value=old;
+return batches;
 }
-function table(rows,heads){
- if(!rows.length)return '<p class="small">No records yet.</p>';
- return '<div class="tablewrap"><table><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.join('')+'</table></div>';
+function available(item){return stockFor(item).reduce((a,b)=>a+b.remaining,0)}
+function addSale(){
+let item=$('sItem').value.trim(),kg=num('sKg'),rate=num('sRate');
+if(!item||kg<=0||rate<0)return alert('Enter valid sale details.');
+if(available(item)+1e-8<kg)return alert('Not enough dried stock. Available: '+available(item).toFixed(2)+' kg');
+let batches=stockFor(item),left=kg,cost=0;
+for(let b of batches){let used=Math.min(left,b.remaining);cost+=used*(b.cost/b.kg);left-=used;if(left<=0)break}
+let s={id:next('SAL',db.sales),date:$('sDate').value,item,kg,rate,amount:kg*rate,cost,profit:kg*rate-cost};
+db.sales.push(s);$('sItem').value='';$('sKg').value='';$('sRate').value='';save();alert('Sale saved: '+s.id);
 }
-function renderPurchases(){
- document.getElementById('purchaseList').innerHTML=table(db.purchases.map(p=>'<tr><td>'+p.id+'<br>'+p.date+'</td><td>'+p.item+'</td><td>'+p.packets+' packets</td><td>'+money(totalCost(p))+'</td></tr>'),['Transaction / Date','Item','Quantity','Total cost']);
+function addExpense(){
+let desc=$('eDescription').value.trim(),amount=num('eAmount');
+if(!desc||amount<=0)return alert('Enter description and amount.');
+db.expenses.push({id:next('EXP',db.expenses),date:$('eDate').value,desc,amount});
+$('eDescription').value='';$('eAmount').value='';save();alert('Expense saved.');
 }
-function renderDrying(){
- document.getElementById('dryList').innerHTML=table(db.dryings.map(d=>'<tr><td>'+d.id+'</td><td>'+d.purchaseId+'</td><td>'+d.date+'</td><td>'+d.kg.toFixed(3)+' kg</td></tr>'),['Drying No.','Purchase No.','Date','Dried weight']);
+function del(type,id){
+if(!confirm('Delete this record?'))return;
+db[type]=db[type].filter(x=>x.id!==id);save();
 }
-function renderSales(){
- document.getElementById('saleList').innerHTML=table(db.sales.map(s=>'<tr><td>'+s.id+'<br>'+s.date+'</td><td>'+s.item+'</td><td>'+s.kg.toFixed(3)+' kg</td><td>'+money(s.rate)+'</td><td>'+money(s.kg*s.rate)+'</td></tr>'),['Transaction / Date','Item','Quantity','Rate/kg','Total']);
+function table(headers,rows){
+if(!rows.length)return '<p class="muted">No records yet.</p>';
+return '<div class="scroll"><table><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.join('')+'</table></div>';
 }
-function renderReport(){
- const rows=db.purchases.map(p=>{
-  const kg=driedKg(p.id);
-  return '<tr><td>'+p.id+'</td><td>'+p.item+'</td><td>'+p.packets+' packets</td><td>'+kg.toFixed(3)+' kg</td><td>'+money(totalCost(p))+'</td><td>'+(kg?money(totalCost(p)/kg)+'/kg':'Pending')+'</td></tr>';
- });
- document.getElementById('reportData').innerHTML=
- '<p><b>Total dried:</b> '+totalDried().toFixed(3)+' kg</p>'+
- '<p><b>Total sold:</b> '+soldKg().toFixed(3)+' kg</p>'+
- '<p><b>Available:</b> '+stockKg().toFixed(3)+' kg</p>'+
- '<p><b>Average cost/kg:</b> '+money(averageCost())+'</p>'+
- '<h4>Purchase and drying details</h4>'+
- table(rows,['Purchase No.','Item','Packets','Dried kg','Cost','Cost/kg']);
+function render(){
+$('purchaseHistory').innerHTML=table(['No.','Date','Item','Packets','Total',''],db.purchases.map(p=>`<tr><td>${p.id}</td><td>${p.date}</td><td>${esc(p.item)}</td><td>${p.packets}</td><td>${money(p.cost)}</td><td><button class="small danger" onclick="del('purchases','${p.id}')">Delete</button></td></tr>`));
+$('dryBatch').innerHTML='<option value="">Select purchase</option>'+db.purchases.filter(p=>p.kg==null).map(p=>`<option value="${p.id}">${p.id} - ${esc(p.item)} (${p.packets} packets)</option>`).join('');
+$('dryHistory').innerHTML=table(['Purchase No.','Item','Dried kg'],db.purchases.filter(p=>p.kg>0).map(p=>`<tr><td>${p.id}</td><td>${esc(p.item)}</td><td>${p.kg.toFixed(2)}</td></tr>`));
+$('salesHistory').innerHTML=table(['No.','Date','Item','Kg','Amount','Profit/Loss',''],db.sales.map(s=>`<tr><td>${s.id}</td><td>${s.date}</td><td>${esc(s.item)}</td><td>${s.kg}</td><td>${money(s.amount)}</td><td>${money(s.profit)}</td><td><button class="small danger" onclick="del('sales','${s.id}')">Delete</button></td></tr>`));
+$('expenseHistory').innerHTML=table(['No.','Date','Description','Amount',''],db.expenses.map(e=>`<tr><td>${e.id}</td><td>${e.date}</td><td>${esc(e.desc)}</td><td>${money(e.amount)}</td><td><button class="small danger" onclick="del('expenses','${e.id}')">Delete</button></td></tr>`));
+let items=[...new Set(db.purchases.map(p=>p.item))];
+$('stockHistory').innerHTML=table(['Item','Available kg'],items.map(i=>`<tr><td>${esc(i)}</td><td>${available(i).toFixed(2)}</td></tr>`));
+let stock=items.reduce((a,i)=>a+available(i),0);
+let purchase=db.purchases.reduce((a,p)=>a+p.cost,0),sales=db.sales.reduce((a,s)=>a+s.amount,0),profit=db.sales.reduce((a,s)=>a+s.profit,0),expenses=db.expenses.reduce((a,e)=>a+e.amount,0);
+$('stockTotal').textContent=stock.toFixed(2)+' kg';
+$('dashStock').textContent=stock.toFixed(2)+' kg';$('dashPurchase').textContent=money(purchase);$('dashSales').textContent=money(sales);$('dashProfit').textContent=money(profit-expenses);
+$('reportContent').innerHTML=`<p>Total purchase cost: <b>${money(purchase)}</b></p><p>Total sales: <b>${money(sales)}</b></p><p>Gross profit/loss on sold goods: <b>${money(profit)}</b></p><p>Other expenses: <b>${money(expenses)}</b></p><p>Estimated net profit/loss: <b>${money(profit-expenses)}</b></p><p>Remaining dried stock: <b>${stock.toFixed(2)} kg</b></p><p class="muted">Profit is calculated using FIFO batch purchase cost. Unsold stock cost is not treated as an expense in the profit figure.</p>`;
 }
-function updatePreview(){
- const total=num('pPackets')*num('pRate')+num('pExpense')+num('pExtra');
- document.getElementById('pPreview').textContent='Total purchase cost: '+money(total);
- document.getElementById('sPreview').textContent='Available stock: '+stockKg().toFixed(3)+' kg';
-}
-['pPackets','pRate','pExpense','pExtra','sKg','sRate'].forEach(id=>document.getElementById(id).addEventListener('input',updatePreview));
 function backup(){
- const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='accounts-backup.json';a.click();URL.revokeObjectURL(a.href);
+let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');
+a.href=URL.createObjectURL(blob);a.download='personal-accounts-backup.json';a.click();URL.revokeObjectURL(a.href);
 }
 function restore(){
- const f=document.getElementById('restoreFile').files[0];
- if(!f){alert('Choose a backup file first.');return}
- const r=new FileReader();
- r.onload=()=>{
-  try{
-   const x=JSON.parse(r.result);
-   if(!Array.isArray(x.purchases)||!Array.isArray(x.dryings)||!Array.isArray(x.sales))throw Error();
-   if(confirm('Replace current records with this backup?')){db=x;saveDB();alert('Backup restored.')}
-  }catch(e){alert('Invalid backup file.')}
- };
- r.readAsText(f);
+let f=$('restoreFile').files[0];if(!f)return alert('Choose a backup file.');
+let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.purchases||!x.sales||!x.expenses)throw Error();if(confirm('Replace current records with this backup?')){db=x;save();alert('Backup restored.')}}catch(e){alert('Invalid backup file.')}};r.readAsText(f);
 }
-document.getElementById('pDate').value=today();
-document.getElementById('dDate').value=today();
-document.getElementById('sDate').value=today();
-renderAll();
+render();
 </script>
 </body>
 </html>
