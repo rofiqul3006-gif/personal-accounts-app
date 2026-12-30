@@ -17,3 +17,4 @@ Important:
   Sales: date, item, quantity, rate, amount, profit, lose, analysis.
 - Profit/loss is calculated using weighted-average purchase cost per item, including purchase expenses allocated into unit cost. Confirm this accounting method suits your needs before relying on reports.
 - This is a PWA package, not a signed APK. A native APK requires Android build/signing tools.
+Deployment refresh
