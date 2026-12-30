@@ -1,5 +1,5 @@
 
-const CACHE = 'personal-accounts-v2';
+const CACHE = 'personal-accounts-v3';
 
 const FILES = [
   './',
