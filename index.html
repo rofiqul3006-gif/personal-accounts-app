@@ -107,6 +107,23 @@ Purchases · Drying · Sales · Expenses · Stock · Reports
 <div class="card" id="reportContent"></div>
 </section>
 
+<section id="analysis">
+<h2>Voucher-wise Analysis</h2>
+<div class="card">
+<h3>Purchase details — voucher wise</h3>
+<div id="analysisPurchases"></div>
+</div>
+<div class="card">
+<h3>Sales details — voucher wise</h3>
+<div id="analysisSales"></div>
+</div>
+<div class="card">
+<h3>Stock details — purchase voucher wise</h3>
+<div id="analysisStock"></div>
+<p class="muted">Sold quantity is allocated to purchase batches using the same FIFO method as the stock calculation.</p>
+</div>
+</section>
+
 <section id="data">
 <h2>Data backup</h2>
 <div class="card">
@@ -126,6 +143,7 @@ Purchases · Drying · Sales · Expenses · Stock · Reports
 <button onclick="show('expenses',this)">Expenses</button>
 <button onclick="show('stock',this)">Stock</button>
 <button onclick="show('reports',this)">Reports</button>
+<button onclick="show('analysis',this)">Analysis</button>
 <button onclick="show('data',this)">Data</button>
 </nav>
 
@@ -209,6 +227,27 @@ let purchase=db.purchases.reduce((a,p)=>a+p.cost,0),sales=db.sales.reduce((a,s)=
 $('stockTotal').textContent=stock.toFixed(2)+' kg';
 $('dashStock').textContent=stock.toFixed(2)+' kg';$('dashPurchase').textContent=money(purchase);$('dashSales').textContent=money(sales);$('dashProfit').textContent=money(profit-expenses);
 $('reportContent').innerHTML=`<p>Total purchase cost: <b>${money(purchase)}</b></p><p>Total sales: <b>${money(sales)}</b></p><p>Gross profit/loss on sold goods: <b>${money(profit)}</b></p><p>Other expenses: <b>${money(expenses)}</b></p><p>Estimated net profit/loss: <b>${money(profit-expenses)}</b></p><p>Remaining dried stock: <b>${stock.toFixed(2)} kg</b></p><p class="muted">Profit is calculated using FIFO batch purchase cost. Unsold stock cost is not treated as an expense in the profit figure.</p>`;
+
+let soldByPurchase={};
+for(let item of items){
+ let batches=db.purchases.filter(p=>p.item.toLowerCase()===item.toLowerCase()&&p.kg>0).map(p=>({id:p.id,remaining:p.kg}));
+ for(let sale of db.sales.filter(s=>s.item.toLowerCase()===item.toLowerCase())){
+  let left=sale.kg;
+  for(let batch of batches){
+   let used=Math.min(left,batch.remaining);
+   batch.remaining-=used;
+   soldByPurchase[batch.id]=(soldByPurchase[batch.id]||0)+used;
+   left-=used;
+   if(left<=0)break;
+  }
+ }
+}
+$('analysisPurchases').innerHTML=table(['Purchase voucher','Date','Item','Packets','Rate/packet','Expenses','Total cost'],db.purchases.map(p=>`<tr><td>${p.id}</td><td>${p.date}</td><td>${esc(p.item)}</td><td>${p.packets}</td><td>${money(p.rate)}</td><td>${money((p.expense||0)+(p.extra||0))}</td><td>${money(p.cost)}</td></tr>`));
+$('analysisSales').innerHTML=table(['Sales voucher','Date','Item','Sold kg','Rate/kg','Sale amount','Cost','Profit/Loss'],db.sales.map(s=>`<tr><td>${s.id}</td><td>${s.date}</td><td>${esc(s.item)}</td><td>${Number(s.kg).toFixed(2)}</td><td>${money(s.rate)}</td><td>${money(s.amount)}</td><td>${money(s.cost)}</td><td>${money(s.profit)}</td></tr>`));
+$('analysisStock').innerHTML=table(['Purchase voucher','Date','Item','Packets','Dried kg','Sold kg','Balance kg','Purchase cost'],db.purchases.map(p=>{
+ let sold=soldByPurchase[p.id]||0, dried=Number(p.kg)||0, balance=Math.max(0,dried-sold);
+ return `<tr><td>${p.id}</td><td>${p.date}</td><td>${esc(p.item)}</td><td>${p.packets}</td><td>${p.kg==null?'Not dried':dried.toFixed(2)}</td><td>${sold.toFixed(2)}</td><td>${p.kg==null?'Pending':balance.toFixed(2)}</td><td>${money(p.cost)}</td></tr>`;
+}));
 }
 function backup(){
 let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');
